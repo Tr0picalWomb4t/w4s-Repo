@@ -1,22 +1,14 @@
 #!/bin/bash
 
-RMT_FILE_ACCENDI="https://raw.githubusercontent.com/Tr0picalWomb4t/w4s-Repo/main/es08_ControlloRemoto/accendi"
-RMT_FILE_SPEGNI="https://raw.githubusercontent.com/Tr0picalWomb4t/w4s-Repo/main/es08_ControlloRemoto/spegni"
+RMT_FILE_ACCENDI="https://raw.githubusercontent.com/Tr0picalWomb4t/w4s-Repo/main/accendi"
+RMT_FILE_SPEGNI="https://raw.githubusercontent.com/Tr0picalWomb4t/w4s-Repo/main/spegni"
 
-LCL_FILE="comando_remoto.sh"
-
-wget -q --spider "$RMT_FILE_ACCENDI"
-if [ $? -eq 0 ]; then
+if [ "$1" = "accendi" ]; then
     echo "Trovato file remoto: accendi"
-    wget "$RMT_FILE_ACCENDI" -O "$LCL_FILE"
-    bash "$LCL_FILE"
+    wget -q -O - "$RMT_FILE_ACCENDI" | bash
+elif [ "$1" = "spegni" ]; then
+    echo "Trovato file remoto: spegni"
+    wget -q -O - "$RMT_FILE_SPEGNI" | bash
 else
-    wget -q --spider "$RMT_FILE_SPEGNI"
-    if [ $? -eq 0 ]; then
-        echo "Trovato file remoto: spegni"
-        wget "$RMT_FILE_SPEGNI" -O "$LCL_FILE"
-        bash "$LCL_FILE"
-    else
-        echo "Nessun comando remoto trovato"
-    fi
+    echo "Uso: ./ControlloRemoto_v10.sh accendi|spegni"
 fi
