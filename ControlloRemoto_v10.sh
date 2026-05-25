@@ -3,39 +3,60 @@
 RMT_FILE_ACCENDI="https://raw.githubusercontent.com/Tr0picalWomb4t/w4s-Repo/main/accendi"
 RMT_FILE_SPEGNI="https://raw.githubusercontent.com/Tr0picalWomb4t/w4s-Repo/main/spegni"
 
-PRIMO_GIRO=1
+LCL_FILE_ACCENDI="accendi"
+LCL_FILE_SPEGNI="spegni"
 
-# --- Aggiungo controllo per ciclo continuo, esercizio B ---
-while true
-do
-
-    if [ "$PRIMO_GIRO" -eq 0 ]; then
-        if [ "$1" = "accendi" ]; then
-            echo "Lampada ancora accesa"
-            sleep 5
-            continue
-        elif [ "$1" = "spegni" ]; then
-            echo "Lampada ancora spenta"
-            sleep 5
-            continue
-        fi
+controlla_connessione() {
+    wget -q --spider http://google.com
+    if [ $? -eq 0 ]; then
+        echo "Connessione a Internet attiva"
+        return 0
+    else
+        echo "Errore: connessione a Internet assente"
+        return 1
     fi
+}
 
-    # ------------ Sctipt iniziale, esercizio A ------------
+scarica_file_remoti() {
     if [ "$1" = "accendi" ]; then
-        echo "Trovato file remoto: accendi"
-        wget -q -O - "$RMT_FILE_ACCENDI" | bash
+        wget -q "$RMT_FILE_ACCENDI" -O "$LCL_FILE_ACCENDI"
     elif [ "$1" = "spegni" ]; then
-        echo "Trovato file remoto: spegni"
-        wget -q -O - "$RMT_FILE_SPEGNI" | bash
+        wget -q "$RMT_FILE_SPEGNI" -O "$LCL_FILE_SPEGNI"
     else
         echo "Uso: ./ControlloRemoto_v10.sh accendi|spegni"
-        break
+        return 1
     fi
-    # ------------------------------------------------------
+}
 
-    PRIMO_GIRO=0
-    sleep 5
+esegui_comandi_remoti() {
+    if [ "$1" = "accendi" ]; then
+        if [ -f "$LCL_FILE_ACCENDI" ]; then
+            echo "Eseguo comando remoto: accendi"
+            bash "$LCL_FILE_ACCENDI"
+        fi
+    elif [ "$1" = "spegni" ]; then
+        if [ -f "$LCL_FILE_SPEGNI" ]; then
+            echo "Eseguo comando remoto: spegni"
+            bash "$LCL_FILE_SPEGNI"
+        fi
+    else
+        echo "Uso: ./ControlloRemoto_v10.sh accendi|spegni"
+        return 1
+    fi
+}
 
-done
-# ----------------------------------------------------------
+main() {
+    controlla_connessione
+    if [ $? -ne 0 ]; then
+        return
+    fi
+
+    scarica_file_remoti "$1"
+    if [ $? -ne 0 ]; then
+        return
+    fi
+
+    esegui_comandi_remoti "$1"
+}
+
+main "$1"
